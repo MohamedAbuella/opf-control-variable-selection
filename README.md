@@ -52,7 +52,6 @@ Numbers will not match the paper exactly. This version uses scaled loads instead
 
 ## Citation
 
-```
 M. Abuella and C. J. Hatziadoniu, "Selection of Most Effective Control Variables for  
 Solving Optimal Power Flow Using Sensitivity Analysis in Particle Swarm Algorithm,"  
 [arXiv:1601.04150](https://arxiv.org/abs/1601.04150), 2016.
