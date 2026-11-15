@@ -3,7 +3,7 @@
 [![Live Dashboard Preview](https://img.shields.io/badge/📊_Explore_Interactive_Dashboard-Click_Here-blue?style=for-the-badge)](https://MohamedAbuella.github.io/opf-control-variable-selection/)
 
 Interactive dashboard and Python code for the preprint
-**["Selection of Most Effective Control Variables for Solving Optimal Power Flow Using Sensitivity Analysis in Particle Swarm Algorithm"](https://arxiv.org/abs/1601.04150)**
+**"Selection of Most Effective Control Variables for Solving Optimal Power Flow Using Sensitivity Analysis in Particle Swarm Algorithm"**
 (M. Abuella and C. J. Hatziadoniu, [arXiv:1601.04150](https://arxiv.org/abs/1601.04150)).
 
 ## The idea
