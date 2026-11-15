@@ -4,9 +4,9 @@ Interactive dashboard and Python code for the preprint
 **"Selection of Most Effective Control Variables for Solving Optimal Power Flow Using Sensitivity Analysis in Particle Swarm Algorithm"**
 (M. Abuella and C. J. Hatziadoniu, arXiv:1601.04150).
 
-**Live dashboard:** `https://<your-username>.github.io/<repo-name>/`
+**Live dashboard:** https://mohamedabuella.github.io/opf-control-variable-selection/
 
-![dashboard preview](docs/preview.png)
+**Repository:** https://github.com/MohamedAbuella/opf-control-variable-selection
 
 ## The idea
 
@@ -23,11 +23,13 @@ Particle swarm optimization (PSO) gets harder as the number of control variables
 
 ## Quick start
 
-View the dashboard: open `index.html` (needs internet once to load Chart.js), or visit the live link above.
+View the dashboard: open `index.html` (needs internet once to load Chart.js), or visit the [live dashboard](https://mohamedabuella.github.io/opf-control-variable-selection/).
 
 Re-run the study:
 
 ```bash
+git clone https://github.com/MohamedAbuella/opf-control-variable-selection.git
+cd opf-control-variable-selection
 pip install pandapower numpy
 python opf_study.py
 ```
@@ -66,4 +68,8 @@ arXiv:1601.04150, 2016.
 
 ## License
 
-MIT (add a `LICENSE` file).
+Released under the MIT License.
+
+## Author
+
+Mohamed Abuella - [GitHub](https://github.com/MohamedAbuella)
