@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OPF control-variable selection – IEEE 30-bus</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--bg:#eef0f2;--card:#fff;--ink:#14202b;--mut:#5d6b78;--line:#d5dae0;--top:#0f7b8a;--rnd:#c9791b;--all:#14202b;--bad:#b3382c}
+@media(prefers-color-scheme:dark){:root{--bg:#10171d;--card:#18222b;--ink:#e6ebef;--mut:#93a1ad;--line:#2b3946;--top:#3fc1d1;--rnd:#e8a04a;--all:#e6ebef;--bad:#ef7d70}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+header{padding:22px 28px 0;max-width:1200px;margin:auto}h1{font-size:24px;margin:0 0 4px;font-weight:600}
+.sub{color:var(--mut);margin:0 0 16px;max-width:75ch}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);padding:6px 14px;border-radius:6px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}button:focus-visible{outline:2px solid var(--top);outline-offset:2px}
+.tabs{border-bottom:1px solid var(--line);display:flex;gap:4px;margin-top:6px}.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:8px 14px}
+.tabs button[aria-pressed=true]{border-bottom-color:var(--top);background:none;color:var(--ink);font-weight:600}
+main{max-width:1200px;margin:auto;padding:18px 28px 40px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px}h2{font-size:16px;margin:0 0 4px}.note{color:var(--mut);font-size:13px;margin:0 0 10px}
+.finding{font-size:19px;line-height:1.4;max-width:70ch;margin:4px 0 18px}.cv{position:relative;height:320px}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:5px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}
+.sc{overflow-x:auto}.hm td{text-align:center;min-width:44px}.bad{color:var(--bad);font-weight:600}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+</style></head><body>
+<header><h1>Which control variables actually fix the OPF?</h1>
+<p class="sub" id="sub"></p>
+<div class="bar"><span>Load level</span><span id="sc"></span></div>
+<div class="tabs" id="tabs"></div></header>
+<main id="main"></main>
+<script>
+const DATA=/*DATA*/null;
+const D=DATA;let si=0,tab='ov',ch=[];
+const $=s=>document.querySelector(s),f=(x,n=1)=>x==null?'–':Number(x).toFixed(n);
+const COL={top:'#0f7b8a',random:'#c9791b',all:'#6b7a88'};
+const TABS=[['ov','Overview'],['se','Sensitivity'],['ru','OPF runs'],['me','Method']];
+function chart(id,cfg){cfg.options=Object.assign({responsive:true,maintainAspectRatio:false},cfg.options||{});ch.push(new Chart($(id),cfg))}
+function finding(s){const ok=s.runs.filter(r=>r.vio==0),top=ok.filter(r=>r.kind=='top').sort((a,b)=>a.k-b.k)[0],all=s.runs.find(r=>r.kind=='all');
+ if(!top)return `At ${s.load_mw} MW no reduced set cleared every violation within this PSO budget${all.vio?' (the full set did not either)':', but the full set did'}.`;
+ const rnd=s.runs.find(r=>r.kind=='random'&&r.k==top.k);
+ return `Starting with ${s.start.vio} violations, the ${top.k} highest-ranked controls plus generator P cleared them all at ${f(top.cost,2)} $/h, ${f((top.cost/all.cost-1)*100,2)}% from the all-controls cost, in ${top.dims} dimensions instead of ${all.dims}.`+(rnd?` A random ${top.k}-control set ${rnd.vio==0?'also cleared them':'left '+rnd.vio+' violation(s)'}.`:'');}
+function render(){ch.forEach(c=>c.destroy());ch=[];const s=D.scenarios[si],m=$('#main');
+ $('#sc').innerHTML=D.scenarios.map((x,i)=>`<button aria-pressed="${i==si}" onclick="si=${i};render()">${x.load_mw} MW (×${x.scale})</button>`).join(' ');
+ $('#tabs').innerHTML=TABS.map(t=>`<button aria-pressed="${t[0]==tab}" onclick="tab='${t[0]}';render()">${t[1]}</button>`).join('');
+ if(tab=='ov'){m.innerHTML=`<p class="finding">${finding(s)}</p><div class="grid"><div class="card"><h2>Load-bus voltage profile</h2><p class="note">Start point vs best run (${s.volt.label}). Dashed lines are the 0.95 / 1.10 pu limits.</p><div class="cv"><canvas id="c1"></canvas></div></div>
+ <div class="card"><h2>Cost by control set</h2><p class="note">Generation cost in $/h. Red bars still have violations.</p><div class="cv"><canvas id="c2"></canvas></div></div></div>`;
+  const b=s.volt.buses,lim=v=>b.map(_=>v);
+  chart('#c1',{type:'line',data:{labels:b,datasets:[{label:'Start',data:s.volt.start,borderColor:'#b3382c',pointRadius:2},{label:'Best run',data:s.volt.best,borderColor:COL.top,pointRadius:2},{label:'0.95',data:lim(.95),borderColor:'#888',borderDash:[5,4],pointRadius:0},{label:'1.10',data:lim(1.1),borderColor:'#888',borderDash:[5,4],pointRadius:0}]},options:{scales:{x:{title:{display:true,text:'Bus'}},y:{title:{display:true,text:'|V| (pu)'}}}}});
+  costChart(s)}
+ if(tab=='se'){const k=s.ranking.length;m.innerHTML=`<div class="grid"><div class="card"><h2>Control ranking</h2><p class="note">Summed |ΔV| at the target buses when each control moves across its full range (non-P controls).</p><div class="cv" style="height:${40+k*22}px"><canvas id="c1"></canvas></div></div>
+  <div class="card sc"><h2>Voltage sensitivity matrix S<sub>u</sub></h2><p class="note">Change in bus voltage (pu) for a full-range move. Rows: ${s.start.vio?'violated':'weakest'} load buses.</p>${heat(s)}</div></div>`;
+  chart('#c1',{type:'bar',data:{labels:s.ranking.map(r=>r.name),datasets:[{data:s.ranking.map(r=>r.score),backgroundColor:s.ranking.map((r,i)=>i<4?COL.top:'#9aa7b3')}]},options:{indexAxis:'y',plugins:{legend:{display:false}}}})}
+ if(tab=='ru'){m.innerHTML=`<div class="grid"><div class="card"><h2>PSO convergence</h2><p class="note">Best penalised objective per iteration (log scale).</p><div class="cv"><canvas id="c1"></canvas></div></div><div class="card"><h2>Cost by control set</h2><div class="cv"><canvas id="c2"></canvas></div></div></div>
+  <div class="card sc" style="margin-top:16px"><table><tr><th>Set</th><th>Dims</th><th>Cost $/h</th><th>Violations</th><th>Time s</th><th>Controls searched</th></tr>${s.runs.map(r=>`<tr><td><span class="sw" style="background:${COL[r.kind]}"></span>${r.label}</td><td>${r.dims}</td><td>${f(r.cost,2)}</td><td class="${r.vio?'bad':''}">${r.vio}</td><td>${r.sec}</td><td style="text-align:left;white-space:normal">${r.vars.filter(v=>!v.startsWith('Pg')).join(', ')||'–'}</td></tr>`).join('')}
+  </table>${s.ref?`<p class="note" style="margin-top:8px">Reference: pandapower interior-point OPF (continuous, voltage limits only) = ${f(s.ref,2)} $/h.</p>`:''}</div>`;
+  chart('#c1',{type:'line',data:{labels:s.runs[0].hist.map((_,i)=>i),datasets:s.runs.map(r=>({label:r.label,data:r.hist,borderColor:COL[r.kind],borderDash:r.kind=='random'?[4,3]:[],pointRadius:0,borderWidth:r.kind=='all'?2.5:1.3}))},options:{scales:{y:{type:'logarithmic'},x:{title:{display:true,text:'Iteration'}}},plugins:{legend:{labels:{boxWidth:10,font:{size:10}}}}}});costChart(s)}
+ if(tab=='me'){m.innerHTML=`<div class="card" style="max-width:75ch"><h2>What this dashboard does</h2><p>Case: ${D.meta.case}. It reproduces the paper’s idea: rank control variables by how strongly they move the violated bus voltages, then let PSO search only the top-ranked ones.</p>
+ <p><b>Controls (24):</b> 5 generator P (always searched, as in the paper), 6 generator voltages, 4 transformer taps (6-9, 6-10, 4-12, 28-27), 9 shunt VAR banks (0–5 MVAr).</p>
+ <p><b>Sensitivity:</b> finite-difference version of S<sub>u</sub> = −g<sub>x</sub><sup>-1</sup>g<sub>u</sub>: each control is perturbed by 2% of its range and the AC power flow gives ΔV at the target buses; effects are scaled to the full range so volts and taps are comparable.</p>
+ <p><b>PSO:</b> ${D.meta.particles} particles, ${D.meta.iters} iterations, w 0.9→0.4, c1=c2=2, velocity limit 20% of range. Violations (load-bus voltage 0.95–1.10, line MVA ratings from the paper, generator Q limits, slack P) are quadratic and linear penalties. Each power flow is solved by Newton-Raphson.</p>
+ <p><b>Comparison:</b> Sensitivity top-k vs random-k of the same size vs all controls. Random sets show whether the ranking adds anything.</p>
+ <p class="note">Differences from the paper: MATPOWER case30 cost coefficients and pandapower’s transformer model, smaller PSO budget, finite-difference sensitivities, load scaling instead of the paper’s exact loading cases. Results will not match the paper numerically. Re-run <code>python opf_study.py</code> to regenerate this file.</p></div>`}}
+function costChart(s){chart('#c2',{type:'bar',data:{labels:s.runs.map(r=>r.label),datasets:[{data:s.runs.map(r=>r.cost),backgroundColor:s.runs.map(r=>r.vio?'#b3382c':COL[r.kind])}]},options:{plugins:{legend:{display:false}},scales:{y:{title:{display:true,text:'$/h'}}}}})}
+function heat(s){const mx=Math.max(...s.matrix.flat().map(Math.abs))||1,idx=s.controls.map((c,i)=>i).filter(i=>!s.controls[i].startsWith('Pg')).sort((a,b)=>s.ranking.findIndex(r=>r.name==s.controls[a])-s.ranking.findIndex(r=>r.name==s.controls[b]));
+ return `<table class="hm"><tr><th>Bus</th>${idx.map(i=>`<th>${s.controls[i]}</th>`).join('')}</tr>${s.targets.map((t,r)=>`<tr><td>${t}</td>${idx.map(i=>{const v=s.matrix[r][i];return `<td style="background:${v>=0?'rgba(15,123,138,':'rgba(201,121,27,'}${Math.min(.9,Math.abs(v)/mx*1.2).toFixed(2)})">${f(v,3)}</td>`}).join('')}</tr>`).join('')}</table>`}
+if(!D){$('#main').innerHTML='<div class="card"><h2>No data yet</h2><p>Run <code>python opf_study.py</code> in this folder; it writes dashboard.html with the results embedded.</p></div>'}
+else{$('#sub').textContent=`${D.meta.case}. Sensitivity analysis picks the control variables that matter; PSO then solves the OPF in fewer dimensions.`;render()}
+</script></body></html>
