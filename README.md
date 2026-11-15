@@ -2,12 +2,6 @@
 
 [![Live Dashboard Preview](https://img.shields.io/badge/📊_Explore_Interactive_Dashboard-Click_Here-blue?style=for-the-badge)](https://MohamedAbuella.github.io/opf-control-variable-selection/)
 
-Interactive dashboard and Python code for the preprint
-**"Selection of Most Effective Control Variables for Solving Optimal Power Flow Using Sensitivity Analysis in Particle Swarm Algorithm"**
-(M. Abuella and C. J. Hatziadoniu, [arXiv:1601.04150](https://arxiv.org/abs/1601.04150)).
-
-## The idea
-
 Particle swarm optimization (PSO) gets harder as the number of control variables grows. The paper ranks the controls by how strongly they move the violated bus voltages (sensitivity analysis), then lets PSO search only the top-ranked ones. This repository re-implements that workflow on the IEEE 30-bus system and presents the results in a self-contained dashboard.
 
 ## What is in this repository
@@ -59,15 +53,13 @@ Numbers will not match the paper exactly. This version uses scaled loads instead
 ## Citation
 
 ```
-M. Abuella and C. J. Hatziadoniu, "Selection of Most Effective Control Variables for
-Solving Optimal Power Flow Using Sensitivity Analysis in Particle Swarm Algorithm,"
-arXiv:1601.04150, 2016.
+M. Abuella and C. J. Hatziadoniu, "Selection of Most Effective Control Variables for  
+Solving Optimal Power Flow Using Sensitivity Analysis in Particle Swarm Algorithm,"  
+[arXiv:1601.04150](https://arxiv.org/abs/1601.04150), 2016.
 ```
 
 ## License
 
 Released under the MIT License.
 
-## Author
 
-Mohamed Abuella - [GitHub](https://github.com/MohamedAbuella)
