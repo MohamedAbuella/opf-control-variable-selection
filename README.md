@@ -70,6 +70,3 @@ arXiv:1601.04150, 2016.
 
 Released under the MIT License.
 
-## Author
-
-Mohamed Abuella - [GitHub](https://github.com/MohamedAbuella)
